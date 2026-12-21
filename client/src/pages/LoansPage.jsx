@@ -319,7 +319,7 @@ export default function LoansPage() {
               {data.loans.map((l) => (
                 <div key={l.id} className="relative">
                 <button type="button" onClick={() => setSelected(l.id)} aria-pressed={current === l.id}
-                  className={cn('w-full rounded-[var(--radius-card)] border bg-white p-4 text-left transition dark:bg-ink-850/70',
+                  className={cn('w-full rounded-[var(--radius-card)] border bg-white/60 backdrop-blur-md p-4 text-left transition dark:bg-ink-850/50',
                     current === l.id ? 'border-brand-400 ring-4 ring-brand-500/10 dark:border-brand-400/60' : 'border-slate-200/80 hover:border-slate-300 dark:border-white/[0.06] dark:hover:border-white/15')}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0"><p className="truncate font-semibold text-slate-900 dark:text-white">{l.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{titleCase(l.loan_type)} · {money(l.emi_amount)}/month</p></div>
