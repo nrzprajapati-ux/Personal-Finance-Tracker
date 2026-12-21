@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn.js';
+import { SelectMenu } from './SelectMenu.jsx';
+import { DatePicker } from './DatePicker.jsx';
 
 export const inputClass =
   'block w-full rounded-xl border border-slate-200/90 bg-white/70 px-3.5 py-2.5 text-sm text-navy shadow-[inset_0_1px_2px_rgb(24_32_47/0.04)] outline-none backdrop-blur-sm transition duration-300 ' +
@@ -31,6 +33,14 @@ export function Field({ label, error, hint, children, className, optional }) {
 }
 
 export function Input({ label, error, hint, className, optional, ...props }) {
+  if (props.type === 'date') {
+    const { type: _type, ...rest } = props;
+    return (
+      <Field label={label} error={error} hint={hint} className={className} optional={optional}>
+        {(a11y) => <DatePicker aria-label={typeof label === 'string' ? label : undefined} clearable={!!optional} {...a11y} {...rest} />}
+      </Field>
+    );
+  }
   return (
     <Field label={label} error={error} hint={hint} className={className} optional={optional}>
       {(a11y) => <input className={inputClass} {...a11y} {...props} />}
@@ -71,7 +81,7 @@ export function PasswordInput({ label = 'Password', error, hint, className, ...p
 export function Select({ label, error, hint, className, children, optional, ...props }) {
   return (
     <Field label={label} error={error} hint={hint} className={className} optional={optional}>
-      {(a11y) => <select className={cn(inputClass, 'pr-9')} {...a11y} {...props}>{children}</select>}
+      {(a11y) => <SelectMenu aria-label={typeof label === 'string' ? label : undefined} {...a11y} {...props}>{children}</SelectMenu>}
     </Field>
   );
 }
