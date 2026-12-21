@@ -1,0 +1,38 @@
+{
+  "name": "pft-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Finance Tracker — Express REST API",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "db:check": "node database/check-connection.js",
+    "db:setup": "node database/setup.js",
+    "db:start": "node database/local-mysql.js start",
+    "db:stop": "node database/local-mysql.js stop",
+    "db:status": "node database/local-mysql.js status",
+    "seed:generate": "node ../database/tools/generate-seed.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

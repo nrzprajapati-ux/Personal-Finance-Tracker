@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+!client/.env.example
+
+# build output
+dist/
+build/
+coverage/
+
+# uploads (receipts)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# project-local MySQL server (npm run db:start)
+database/local-mysql-data/
+database/local-mysql.log
+database/local-mysql-credentials.json

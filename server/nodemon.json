@@ -1,0 +1,6 @@
+{
+  "watch": ["*.js", "config", "controllers", "middleware", "routes", "services", "utils", "validators"],
+  "ext": "js,json",
+  "ignore": ["uploads/**", "tests/**", "node_modules/**", "../database/local-mysql-data/**"],
+  "delay": 300
+}
