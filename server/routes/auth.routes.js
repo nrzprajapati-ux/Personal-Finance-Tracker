@@ -3,7 +3,7 @@ import { body } from 'express-validator';
 import * as auth from '../controllers/auth.controller.js';
 import * as profile from '../controllers/profile.controller.js';
 import { requireAuth } from '../middleware/auth.js';
-import { authLimiter } from '../middleware/rateLimiters.js';
+import { authLimiter, loginAccountLimiter } from '../middleware/rateLimiters.js';
 import { validate } from '../middleware/validate.js';
 import { email, password, text } from '../validators/common.js';
 
@@ -15,7 +15,7 @@ authRouter.post('/register', authLimiter, validate([
   password(),
 ]), auth.register);
 
-authRouter.post('/login', authLimiter, validate([
+authRouter.post('/login', authLimiter, loginAccountLimiter, validate([
   email(),
   body('password').isString().notEmpty().withMessage('Password is required'),
 ]), auth.login);

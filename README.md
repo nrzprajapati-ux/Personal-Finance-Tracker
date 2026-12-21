@@ -142,7 +142,7 @@ mysql -u root -p < database/seed.sql
 | User  | `demo@financetracker.test` | `Demo@12345` |
 | Admin | `admin@financetracker.test` | `Admin@12345` |
 
-The demo user (Aarav Sharma) has five accounts, 386 transactions from June to 20 December 2026, budgets, three savings goals, a car loan with seven EMI payments (auto-pay on), seven subscriptions and notifications. These credentials are for local testing only. In development the login page has buttons that fill them in.
+The demo user (Aarav Sharma) has five accounts, 386 transactions from June to 20 December 2026, budgets, three savings goals, a car loan with seven EMI payments (auto-pay on), seven subscriptions and notifications. These credentials are for local testing only: because the passwords are public, the API refuses them for any request that does not come from the machine running the server (e.g. through a proxy or tunnel). Change an account's password before using it remotely. In development the login page has buttons that fill them in.
 
 > **Upgrading from v0.1.0?** The schema changed (VIRTUAL generated columns, `loans.recurring_rule_id`). Re-create the database with `npm run db:setup -- --force` (this deletes existing data).
 
@@ -230,6 +230,9 @@ A Postman collection is in `docs/postman_collection.json`.
 - **Scheduler**: recurring rules, subscription auto-posting, loan auto-pay and reminders run in-process (at startup, hourly and when a user logs in). Each rule is claimed with `SELECT … FOR UPDATE`, so a posting cannot be duplicated even if two runs overlap.
 - **Insights are explainable**: the health score is a weighted sum of five shown components; anomalies use mean + 2σ (≥ 30 data points) or Q3 + 1.5·IQR; the forecast uses weighted averages (3–5 months of history) or linear regression (6+).
 - **Security baseline**: Helmet headers, strict CORS, rate limiting, JSON body size limits, parameterized queries only (`multipleStatements` off in the API pool), production refuses to start without a strong `JWT_SECRET`.
+- **Sessions and passwords**: session tokens carry a fingerprint of the current password, so changing or resetting it signs out every other session; failed sign-ins are limited per account as well as per IP.
+- **Local-only development aids**: reset links in API responses, stack traces, relaxed rate limits and the public demo passwords only work for requests made on the host machine, so a dev server reached through a proxy or tunnel does not leak them.
+- **Timestamps in UTC**: every database session runs with `time_zone = '+00:00'`, matching how the API reads `DATETIME` values.
 
 ## 8. Troubleshooting
 

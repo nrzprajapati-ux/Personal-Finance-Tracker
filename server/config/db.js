@@ -24,6 +24,11 @@ export const pool = mysql.createPool({
   multipleStatements: false,
 });
 
+// mysql2 reads DATETIME/TIMESTAMP values as UTC (timezone: 'Z'), so MySQL must also
+// write them in UTC. Without this, NOW()/CURRENT_TIMESTAMP follow the server's system
+// zone (e.g. IST) and every timestamp shows up hours off in the app.
+pool.on('connection', (conn) => { conn.query("SET time_zone = '+00:00'"); });
+
 /** Run a parameterized query and return rows. */
 export async function query(sql, params = []) {
   const [rows] = await pool.execute(sql, params);

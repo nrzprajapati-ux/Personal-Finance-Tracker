@@ -2,6 +2,7 @@
  * Loads and validates environment variables once, at startup.
  * The process refuses to start with missing or weak secrets in production.
  */
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,9 +31,17 @@ function int(name, fallback) {
   return n;
 }
 
-const jwtSecret = required('JWT_SECRET', isProduction ? undefined : 'dev-only-insecure-secret-change-me-0123456789');
-if (isProduction && jwtSecret.length < 32) {
-  throw new Error('JWT_SECRET must be at least 32 characters in production');
+// Without JWT_SECRET in development, use a random per-process secret (sessions end on
+// restart) rather than a constant published in the repository, which would let anyone
+// forge a session token for a dev server that is reachable from outside.
+let jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+  if (isProduction) throw new Error('Missing required environment variable: JWT_SECRET');
+  jwtSecret = crypto.randomBytes(48).toString('hex');
+  if (nodeEnv !== 'test') console.warn('JWT_SECRET is not set: using a random secret for this run (sessions reset on restart).');
+}
+if (isProduction && (jwtSecret.length < 32 || /^(replace-with|dev-only|changeme|secret)/i.test(jwtSecret))) {
+  throw new Error('JWT_SECRET must be a random value of at least 32 characters in production');
 }
 
 export const env = Object.freeze({

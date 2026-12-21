@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 import { query } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
-import { AUTH_COOKIE, cookieOptions } from '../middleware/auth.js';
+import { AUTH_COOKIE, cookieOptions, signToken } from '../middleware/auth.js';
 import { audit } from '../services/audit.service.js';
 
 export async function getProfile(req, res) {
@@ -39,9 +39,12 @@ export async function changePassword(req, res) {
     throw ApiError.badRequest('Current password is incorrect', { current_password: 'Current password is incorrect' });
   }
   if (current === next) throw ApiError.badRequest('Choose a different password', { new_password: 'New password must differ from the current one' });
-  await query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(next, env.bcryptRounds), req.user.id]);
+  const newHash = await bcrypt.hash(next, env.bcryptRounds);
+  await query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, req.user.id]);
   await query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [req.user.id]);
   await audit(req, 'auth.password_change');
+  // Every other session was revoked by the new password; re-issue this one.
+  res.cookie(AUTH_COOKIE, signToken({ id: req.user.id, role: req.user.role, password_hash: newHash }), cookieOptions());
   res.json({ success: true, data: { message: 'Password changed' } });
 }
 

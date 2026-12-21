@@ -6,6 +6,14 @@ import { ApiError } from '../utils/ApiError.js';
 import { AUTH_COOKIE, cookieOptions, signToken } from '../middleware/auth.js';
 import { audit } from '../services/audit.service.js';
 import { runScheduledJobs } from '../services/scheduler.service.js';
+import { isLocalRequest } from '../utils/requestOrigin.js';
+
+/**
+ * Passwords published in the repository for the seeded demo accounts (README,
+ * seed.sql, Postman collection). They only work for requests made on this machine;
+ * from anywhere else the account must first get a new password.
+ */
+const PUBLIC_SEED_PASSWORDS = new Set(['Demo@12345', 'Admin@12345']);
 
 // A real bcrypt hash compared against when the email is unknown, so login
 // takes the same time whether or not the account exists.
@@ -53,6 +61,10 @@ export async function login(req, res) {
     await audit(req, 'auth.login_blocked', { userId: user.id });
     throw ApiError.forbidden('This account has been disabled. Contact the administrator.');
   }
+  if (PUBLIC_SEED_PASSWORDS.has(password) && !isLocalRequest(req)) {
+    await audit(req, 'auth.login_blocked_default_password', { userId: user.id });
+    throw ApiError.forbidden('This account still uses a publicly known demo password, so it can only sign in on the host machine. Change its password locally first.');
+  }
 
   await query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
   await audit(req, 'auth.login', { userId: user.id });
@@ -91,7 +103,8 @@ export async function forgotPassword(req, res) {
     // No mail service is configured: the link is logged for the developer.
     // In development it is also returned so the flow can be tested end to end.
     if (!env.isTest) console.log(`[password reset] ${email}: ${link}`);
-    if (!env.isProduction) response.data.devResetUrl = link;
+    // Never for requests from outside this machine: that would hand anyone a reset link.
+    if (!env.isProduction && isLocalRequest(req)) response.data.devResetUrl = link;
   }
   res.json(response);
 }

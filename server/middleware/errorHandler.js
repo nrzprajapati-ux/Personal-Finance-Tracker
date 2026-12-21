@@ -1,3 +1,4 @@
+import { isLocalRequest } from '../utils/requestOrigin.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -34,6 +35,6 @@ export function errorHandler(err, req, res, _next) {
   res.status(status).json({
     success: false,
     error: { message, ...(details ? { details } : {}) },
-    ...(env.isProduction || status < 500 ? {} : { stack: err.stack }),
+    ...(env.isProduction || status < 500 || !isLocalRequest(req) ? {} : { stack: err.stack }),
   });
 }
