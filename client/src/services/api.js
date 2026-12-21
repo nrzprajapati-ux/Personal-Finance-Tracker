@@ -20,9 +20,10 @@ api.interceptors.response.use(
     const body = error.response?.data;
     // A reply that isn't our JSON envelope came from something other than the API
     // (e.g. a hosting platform's 404 page), so the request never reached Express.
+    // Only trust error.message from our own envelope: Vercel's JSON 404 also has one.
     const notApi = status !== 0 && !(body && typeof body === 'object' && 'success' in body);
     const message =
-      body?.error?.message ||
+      (!notApi && body?.error?.message) ||
       (status === 0
         ? 'Cannot reach the server. Is the API running?'
         : notApi
