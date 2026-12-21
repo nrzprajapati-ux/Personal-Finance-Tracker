@@ -11,7 +11,9 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 const app = express();
 
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+// Number of reverse proxies in front of the API, so req.ip (rate limits, audit log)
+// is the real client. Local: 0–1. Railway behind the Vercel /api proxy: 2.
+app.set('trust proxy', Number.parseInt(process.env.TRUST_PROXY ?? '1', 10) || 0);
 
 app.use(helmet());
 app.use(cors({

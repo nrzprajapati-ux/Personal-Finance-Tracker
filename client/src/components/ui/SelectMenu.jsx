@@ -154,7 +154,7 @@ export function SelectMenu({
               aria-label={ariaLabel}
               initial={{ opacity: 0, y: pos.up ? 8 : -8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: pos.up ? 6 : -6, scale: 0.98 }}
+              exit={{ opacity: 0, y: pos.up ? 6 : -6, scale: 0.98, pointerEvents: 'none' }}
               transition={{ type: 'spring', stiffness: 480, damping: 34 }}
               style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
               className={cn('glass-strong z-[70] overflow-y-auto overscroll-contain rounded-2xl p-1.5', pos.up ? 'origin-bottom' : 'origin-top')}

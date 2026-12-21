@@ -1,7 +1,9 @@
 import { pingDatabase } from '../config/db.js';
 import { env } from '../config/env.js';
+import { isLocalRequest } from '../utils/requestOrigin.js';
 
-export async function getHealth(_req, res) {
+export async function getHealth(req, res) {
+  const local = isLocalRequest(req);
   const payload = {
     status: 'ok',
     service: 'personal-finance-tracker-api',
@@ -13,10 +15,12 @@ export async function getHealth(_req, res) {
 
   try {
     const db = await pingDatabase();
-    payload.database = { status: 'connected', name: db.db, version: db.version, latencyMs: db.latencyMs };
+    payload.database = local
+      ? { status: 'connected', name: db.db, version: db.version, latencyMs: db.latencyMs }
+      : { status: 'connected' };
   } catch (err) {
     payload.status = 'degraded';
-    payload.database = { status: 'unreachable', error: env.isProduction ? undefined : err.code || err.message };
+    payload.database = { status: 'unreachable', error: env.isProduction || !local ? undefined : err.code || err.message };
   }
 
   res.status(payload.status === 'ok' ? 200 : 503).json({ success: payload.status === 'ok', data: payload });

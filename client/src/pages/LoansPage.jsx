@@ -286,7 +286,7 @@ function LoanDetail({ loanId, onChanged, onEdit, onPay }) {
 export default function LoansPage() {
   const money = useMoney();
   const toast = useToast();
-  const { data, loading, error, reload } = useApi(() => loanApi.list(), []);
+  const { data, loading, error, reload, setData } = useApi(() => loanApi.list(), []);
   const { accounts } = useLookups();
   const [selected, setSelected] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -347,7 +347,13 @@ export default function LoansPage() {
       <PaymentForm loan={paying} onClose={() => setPaying(null)} accounts={accounts} onSaved={refresh} />
       <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} title="Delete loan?"
         message={`"${deleting?.name}" and its payment history will be deleted${deleting?.auto_pay ? ', and auto-pay stops' : ''}. EMI transactions already recorded are kept.`}
-        onConfirm={async () => { await loanApi.remove(deleting.id); toast.success('Loan deleted'); setSelected(null); refresh(); }} />
+        onConfirm={async () => {
+          await loanApi.remove(deleting.id);
+          toast.success('Loan deleted');
+          // Drop it locally first so the detail panel never re-requests the deleted loan.
+          setData((d) => ({ ...d, loans: d.loans.filter((l) => l.id !== deleting.id) }));
+          setSelected(null); refresh();
+        }} />
     </>
   );
 }

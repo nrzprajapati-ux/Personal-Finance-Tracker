@@ -12,6 +12,7 @@ const empty = (type = 'expense') => ({
 });
 
 const METHODS = ['upi', 'card', 'cash', 'netbanking', 'neft', 'cheque', 'auto', 'other'];
+const METHOD_LABELS = { upi: 'UPI', card: 'Card', cash: 'Cash', netbanking: 'Net banking', neft: 'NEFT', cheque: 'Cheque', auto: 'Auto-debit', other: 'Other' };
 
 /** Add / edit an income, expense or transfer. Includes receipt attachments when editing. */
 export function TransactionForm({ open, onClose, onSaved, transaction, accounts, categories, defaultType = 'expense' }) {
@@ -163,7 +164,7 @@ export function TransactionForm({ open, onClose, onSaved, transaction, accounts,
         </div>
         <Select label="Payment method" optional value={form.payment_method} onChange={set('payment_method')}>
           <option value="">Not specified</option>
-          {METHODS.map((m) => <option key={m} value={m}>{m.toUpperCase() === m ? m : m.charAt(0).toUpperCase() + m.slice(1)}</option>)}
+          {METHODS.map((m) => <option key={m} value={m}>{METHOD_LABELS[m]}</option>)}
         </Select>
         <Textarea label="Notes" optional value={form.notes} onChange={set('notes')} maxLength={1000} />
 
