@@ -21,7 +21,7 @@ import { useLookups } from '../hooks/useLookups.js';
 import { currentMonth, formatDate, formatMonth, shiftMonth } from '../utils/format.js';
 import { cn } from '../utils/cn.js';
 
-const bandColor = (score) => (score === null ? '#94a3b8' : score >= 70 ? '#10b981' : score >= 40 ? '#f59e0b' : '#f43f5e');
+const bandColor = (score) => (score === null ? '#929cad' : score >= 70 ? '#4f9a7c' : score >= 40 ? '#d4a24c' : '#c4594f');
 
 export function TxnRow({ t, money }) {
   const transfer = t.type === 'transfer';
@@ -59,7 +59,7 @@ export default function DashboardPage() {
   const trend = data.trend.map((t) => ({ ...t, label: formatMonth(t.month, 'short').split(' ')[0], income: Number(t.income), expense: Number(t.expense) }));
   const donut = data.categories.slice(0, 6).map((c) => ({ ...c, value: Number(c.total) }));
   const otherTotal = data.categories.slice(6).reduce((a, c) => a + Number(c.total), 0);
-  if (otherTotal > 0) donut.push({ name: 'Other', value: otherTotal, color: '#94a3b8', id: 'other' });
+  if (otherTotal > 0) donut.push({ name: 'Other', value: otherTotal, color: '#929cad', id: 'other' });
   const firstName = user.name.split(' ')[0];
   const noData = !data.accounts.length;
 
@@ -71,7 +71,7 @@ export default function DashboardPage() {
         description="Here is where your money stands."
         actions={(
           <>
-            <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 dark:border-white/10 dark:bg-white/5">
+            <div className="flex items-center rounded-xl border border-slate-200 bg-white/60 backdrop-blur-md p-0.5 dark:border-white/10 dark:bg-white/5">
               <Button variant="ghost" size="icon-sm" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month"><ChevronLeft className="size-4" aria-hidden="true" /></Button>
               <span className="min-w-28 px-1 text-center text-sm font-medium text-slate-700 dark:text-slate-200">{formatMonth(month)}</span>
               <Button variant="ghost" size="icon-sm" onClick={() => setMonth(shiftMonth(month, 1))} disabled={isCurrent} aria-label="Next month"><ChevronRight className="size-4" aria-hidden="true" /></Button>

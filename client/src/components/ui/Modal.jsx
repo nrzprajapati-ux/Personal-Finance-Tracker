@@ -46,29 +46,30 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <motion.div
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-navy/45 backdrop-blur-md"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose} aria-hidden="true"
           />
           <motion.div
             ref={panelRef}
             role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 40, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             className={cn(
-              'relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-2xl dark:border-white/10 dark:bg-ink-850',
+              'glass-strong relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl outline-none sm:rounded-3xl',
               { sm: 'sm:max-w-md', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' }[size],
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-white/[0.06]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/70 to-transparent" />
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200/70 px-5 py-4 dark:border-white/[0.06]">
               <div>
-                <h2 id="modal-title" className="text-base font-semibold text-slate-900 dark:text-white">{title}</h2>
+                <h2 id="modal-title" className="font-display text-lg font-bold text-navy dark:text-white">{title}</h2>
                 {description && <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
               </div>
               <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close dialog"><X className="size-4" aria-hidden="true" /></Button>
             </div>
             <div className="overflow-y-auto px-5 py-5">{children}</div>
-            {footer && <div className="flex flex-col-reverse gap-2 border-t border-slate-100 px-5 py-4 sm:flex-row sm:justify-end dark:border-white/[0.06]">{footer}</div>}
+            {footer && <div className="flex flex-col-reverse gap-2 border-t border-slate-200/70 bg-slate-100/40 px-5 py-4 dark:bg-white/[0.02] sm:flex-row sm:justify-end dark:border-white/[0.06]">{footer}</div>}
           </motion.div>
         </div>
       )}

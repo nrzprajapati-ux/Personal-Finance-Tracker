@@ -143,7 +143,7 @@ export default function BudgetsPage() {
       <PageHeader title="Budgets" description="Monthly spending limits with alerts before you overspend."
         actions={(
           <>
-            <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 dark:border-white/10 dark:bg-white/5">
+            <div className="flex items-center rounded-xl border border-slate-200 bg-white/60 backdrop-blur-md p-0.5 dark:border-white/10 dark:bg-white/5">
               <Button variant="ghost" size="icon-sm" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month"><ChevronLeft className="size-4" aria-hidden="true" /></Button>
               <span className="min-w-28 px-1 text-center text-sm font-medium text-slate-700 dark:text-slate-200">{formatMonth(month)}</span>
               <Button variant="ghost" size="icon-sm" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Next month"><ChevronRight className="size-4" aria-hidden="true" /></Button>
@@ -157,7 +157,7 @@ export default function BudgetsPage() {
           {data.overall && (
             <Card className="flex flex-col items-center gap-5 p-5 sm:flex-row">
               <ProgressRing percent={data.overall.percent} size={112} stroke={10}
-                color={{ ok: '#14b8a6', warning: '#f59e0b', danger: '#f43f5e' }[toneFor(data.overall.percent, data.overall.alert_threshold)]}>
+                color={{ ok: '#b8734f', warning: '#d4a24c', danger: '#c4594f' }[toneFor(data.overall.percent, data.overall.alert_threshold)]}>
                 <div className="text-center"><p className="text-xl font-semibold tabular-nums text-slate-900 dark:text-white">{Math.round(Number(data.overall.percent))}%</p><p className="text-[11px] text-slate-500">used</p></div>
               </ProgressRing>
               <div className="flex-1 text-center sm:text-left">

@@ -5,6 +5,7 @@ import { PageHeader } from '../components/PageHeader.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Input, Select, inputClass } from '../components/ui/Form.jsx';
+import { SelectMenu } from '../components/ui/SelectMenu.jsx';
 import { CategoryIcon } from '../components/ui/CategoryIcon.jsx';
 import { ConfirmDialog } from '../components/ui/Modal.jsx';
 import { EmptyState, ErrorState, Pagination } from '../components/ui/Feedback.jsx';
@@ -77,13 +78,13 @@ export default function TransactionsPage() {
               aria-label="Search transactions" className={cn(inputClass, 'pl-10')} />
           </div>
           <div className="grid grid-cols-2 gap-3 sm:flex">
-            <select aria-label="Type" value={filters.type} onChange={(e) => update({ type: e.target.value, category_id: '' })} className={cn(inputClass, 'sm:w-36')}>
+            <SelectMenu aria-label="Type" value={filters.type} onChange={(e) => update({ type: e.target.value, category_id: '' })} className="sm:w-36">
               <option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="transfer">Transfers</option>
-            </select>
-            <select aria-label="Sort" value={filters.sort || 'date_desc'} onChange={(e) => update({ sort: e.target.value === 'date_desc' ? '' : e.target.value })} className={cn(inputClass, 'sm:w-44')}>
+            </SelectMenu>
+            <SelectMenu aria-label="Sort" value={filters.sort || 'date_desc'} onChange={(e) => update({ sort: e.target.value === 'date_desc' ? '' : e.target.value })} className="sm:w-44">
               <option value="date_desc">Newest first</option><option value="date_asc">Oldest first</option>
               <option value="amount_desc">Largest amount</option><option value="amount_asc">Smallest amount</option>
-            </select>
+            </SelectMenu>
             <Button variant="secondary" icon={SlidersHorizontal} onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>Filters</Button>
             {hasFilters && <Button variant="ghost" icon={FilterX} onClick={clear}>Clear</Button>}
           </div>
@@ -114,7 +115,7 @@ export default function TransactionsPage() {
             ['Income', meta.totals.income, 'text-emerald-600 dark:text-emerald-400', true],
             ['Expenses', meta.totals.expense, 'text-rose-600 dark:text-rose-400', true],
           ].map(([label, value, cls, isMoney]) => (
-            <div key={label} className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 dark:border-white/[0.06] dark:bg-ink-850/70">
+            <div key={label} className="rounded-xl border border-slate-200/80 bg-white/60 backdrop-blur-md px-4 py-3 dark:border-white/[0.06] dark:bg-ink-850/50">
               <p className="text-xs text-slate-500 dark:text-slate-400">{label}{hasFilters ? ' (filtered)' : ''}</p>
               <p className={cn('mt-0.5 truncate font-semibold tabular-nums', cls)}>{isMoney ? money(value) : value}</p>
             </div>

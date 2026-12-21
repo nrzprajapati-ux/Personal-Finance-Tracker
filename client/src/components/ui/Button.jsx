@@ -1,11 +1,16 @@
+import { motion } from 'framer-motion';
 import { LoaderCircle } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
 
 const variants = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 disabled:bg-brand-600/60 dark:bg-brand-500 dark:hover:bg-brand-600',
-  secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white',
-  danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700 disabled:bg-rose-600/60',
+  primary:
+    'relative overflow-hidden bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_rgb(184_115_79/0.7)] ' +
+    'hover:shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_12px_28px_-8px_rgb(184_115_79/0.85)] hover:brightness-[1.06] disabled:from-brand-500/60 disabled:to-brand-600/60',
+  secondary:
+    'border border-slate-200/90 bg-white/60 text-slate-700 shadow-sm backdrop-blur-md hover:border-brand-300 hover:bg-white/90 hover:text-navy ' +
+    'dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-brand-400/40 dark:hover:bg-white/10',
+  ghost: 'text-slate-600 hover:bg-slate-200/50 hover:text-navy dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white',
+  danger: 'bg-gradient-to-b from-rose-600 to-rose-700 text-white shadow-[0_8px_20px_-8px_rgb(225_29_72/0.6)] hover:brightness-110 disabled:opacity-60',
   'danger-ghost': 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10',
 };
 const sizes = {
@@ -16,18 +21,27 @@ const sizes = {
 };
 
 export function Button({ variant = 'primary', size = 'md', loading = false, icon: Icon, className, children, disabled, type = 'button', ...props }) {
+  const inactive = disabled || loading;
   return (
-    <button
+    <motion.button
       type={type}
-      disabled={disabled || loading}
+      disabled={inactive}
+      whileHover={inactive ? undefined : { y: -1 }}
+      whileTap={inactive ? undefined : { scale: 0.96 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 26 }}
       className={cn(
-        'inline-flex shrink-0 items-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+        'group/btn inline-flex shrink-0 items-center font-medium transition-[background-color,border-color,color,box-shadow,filter] duration-300 disabled:cursor-not-allowed disabled:opacity-70',
         variants[variant], sizes[size], className,
       )}
       {...props}
     >
-      {loading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : Icon && <Icon className="size-4" aria-hidden="true" />}
+      {variant === 'primary' && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-gradient-to-r from-transparent via-white/35 to-transparent group-hover/btn:animate-sheen" />
+      )}
+      {loading
+        ? <LoaderCircle className="relative size-4 animate-spin" aria-hidden="true" />
+        : Icon && <Icon className="relative size-4 transition-transform duration-300 group-hover/btn:scale-110" aria-hidden="true" />}
       {children}
-    </button>
+    </motion.button>
   );
 }
