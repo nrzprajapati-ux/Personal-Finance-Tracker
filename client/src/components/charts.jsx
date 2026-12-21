@@ -5,20 +5,20 @@ export function useChartTheme() {
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
   return {
-    grid: dark ? 'rgba(255,255,255,0.06)' : '#e2e8f0',
-    axis: dark ? '#64748b' : '#94a3b8',
-    income: '#10b981',
-    expense: '#f43f5e',
-    brand: '#3b82f6',
-    accent: '#14b8a6',
-    cursor: dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.04)',
+    grid: dark ? 'rgba(220,225,230,0.07)' : 'rgba(104,116,138,0.16)',
+    axis: dark ? '#929cad' : '#68748a',
+    income: '#4f9a7c',
+    expense: '#c4594f',
+    brand: '#b8734f',
+    accent: dark ? '#dce1e6' : '#68748a',
+    cursor: dark ? 'rgba(220,225,230,0.05)' : 'rgba(184,115,79,0.07)',
   };
 }
 
 export function ChartTooltip({ active, payload, label, format, labelFormat }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-white/10 dark:bg-ink-800">
+    <div className="glass-strong rounded-xl px-3 py-2 text-xs">
       {label !== undefined && <p className="mb-1 font-medium text-slate-700 dark:text-slate-200">{labelFormat ? labelFormat(label) : label}</p>}
       {payload.map((p) => (
         <p key={p.dataKey ?? p.name} className="flex items-center gap-2 text-slate-600 dark:text-slate-300">

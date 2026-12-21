@@ -13,7 +13,7 @@ import { useApi, useMoney } from '../hooks/useAuth.js';
 import { formatDate, formatMonth } from '../utils/format.js';
 import { cn } from '../utils/cn.js';
 
-const scoreColor = (s) => (s === null ? '#94a3b8' : s >= 70 ? '#10b981' : s >= 40 ? '#f59e0b' : '#f43f5e');
+const scoreColor = (s) => (s === null ? '#929cad' : s >= 70 ? '#4f9a7c' : s >= 40 ? '#d4a24c' : '#c4594f');
 const scoreTone = (s) => (s === null ? 'ok' : s >= 70 ? 'success' : s >= 40 ? 'warning' : 'danger');
 
 export default function InsightsPage() {

@@ -196,7 +196,7 @@ export default function ReportsPage() {
       <Card className="mt-5">
         <CardHeader title="Year overview" description="Month by month"
           action={(
-            <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm dark:border-white/10 dark:bg-white/5">
+            <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-200 bg-white/60 backdrop-blur-md px-2 py-1 text-sm dark:border-white/10 dark:bg-white/5">
               {[0, 1, 2, 3].map((i) => { const y = Number(currentMonth().slice(0, 4)) - i; return <option key={y} value={y}>{y}</option>; })}
             </select>
           )} />

@@ -3,50 +3,143 @@
 /* Class-based dark mode, toggled on <html> by ThemeContext */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens — the single source of truth for the visual system */
+/*
+ * Design tokens — premium fintech palette
+ *   Navy      #18202F   foundations, dark surfaces, primary text
+ *   Slate     #68748A   secondary text, muted UI
+ *   Mist      #DCE1E6   borders, dividers, quiet fills
+ *   Ivory     #FAF7F2   warm off-white surfaces
+ *   Copper    #B8734F   accent, primary actions, highlights
+ *
+ * The Tailwind `slate`, `brand`, `accent`, `teal` and `ink` scales are remapped onto
+ * this palette so every existing utility class picks it up automatically.
+ */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
+  --color-navy: #18202f;
+  --color-slateblue: #68748a;
+  --color-mist: #dce1e6;
+  --color-ivory: #faf7f2;
+  --color-copper: #b8734f;
 
-  --color-accent-400: #2dd4bf;
-  --color-accent-500: #14b8a6;
-  --color-accent-600: #0d9488;
+  /* Neutral ramp: ivory → mist → slate-blue → navy */
+  --color-slate-50: #faf7f2;
+  --color-slate-100: #f0efec;
+  --color-slate-200: #dce1e6;
+  --color-slate-300: #bfc6cf;
+  --color-slate-400: #929cad;
+  --color-slate-500: #68748a;
+  --color-slate-600: #535e73;
+  --color-slate-700: #3c4659;
+  --color-slate-800: #283142;
+  --color-slate-900: #18202f;
+  --color-slate-950: #0f151f;
 
-  --color-ink-950: #070b14;
-  --color-ink-900: #0b1220;
-  --color-ink-850: #0f172a;
-  --color-ink-800: #141d31;
-  --color-ink-700: #1e293b;
+  /* Copper — the single accent */
+  --color-brand-50: #fbf4ee;
+  --color-brand-100: #f5e6da;
+  --color-brand-200: #ebcbb5;
+  --color-brand-300: #deaa8a;
+  --color-brand-400: #cc8c67;
+  --color-brand-500: #b8734f;
+  --color-brand-600: #a2603f;
+  --color-brand-700: #864d33;
+  --color-brand-800: #693d2a;
+  --color-brand-900: #4f2f21;
 
-  --color-income: #10b981;
-  --color-expense: #f43f5e;
+  /* Champagne — a lighter copper used for gradients and dark-mode highlights */
+  --color-accent-400: #e2b899;
+  --color-accent-500: #d09d79;
+  --color-accent-600: #b8734f;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
-  --shadow-glow: 0 0 0 1px rgb(59 130 246 / 0.15), 0 8px 32px -8px rgb(20 184 166 / 0.25);
+  /* Teal utilities fall back to the slate-blue family */
+  --color-teal-50: #eef0f4;
+  --color-teal-400: #a3adbf;
+  --color-teal-500: #68748a;
+  --color-teal-600: #535e73;
+
+  /* Dark-mode surfaces built from navy */
+  --color-ink-950: #0c111a;
+  --color-ink-900: #121925;
+  --color-ink-850: #18202f;
+  --color-ink-800: #1f2839;
+  --color-ink-700: #2b3547;
+
+  --color-income: #4f9a7c;
+  --color-expense: #c4594f;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 1px rgb(24 32 47 / 0.03), 0 8px 24px -10px rgb(24 32 47 / 0.14), 0 2px 6px -2px rgb(24 32 47 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(24 32 47 / 0.04), 0 24px 48px -16px rgb(24 32 47 / 0.22);
+  --shadow-glow: 0 0 0 1px rgb(184 115 79 / 0.25), 0 10px 30px -8px rgb(184 115 79 / 0.45);
+
+  --animate-drift-a: drift-a 26s ease-in-out infinite;
+  --animate-drift-b: drift-b 32s ease-in-out infinite;
+  --animate-drift-c: drift-c 38s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  --animate-sheen: sheen 3.2s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-dash: dash 9s linear infinite;
+  --animate-rise: rise 14s linear infinite;
+
+  @keyframes drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+    66% { transform: translate3d(-4vw, 10vh, 0) scale(0.94); }
+  }
+  @keyframes drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-10vw, -8vh, 0) scale(1.18); }
+  }
+  @keyframes drift-c {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(6vw, -6vh, 0) rotate(25deg) scale(1.08); }
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  @keyframes sheen {
+    0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -400; }
+  }
+  @keyframes rise {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-110vh); opacity: 0; }
+  }
 }
 
 @layer base {
   html { color-scheme: light; }
   html.dark { color-scheme: dark; }
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-ink-950 dark:text-slate-100;
+    @apply bg-ivory text-navy dark:bg-ink-950 dark:text-slate-100;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
   }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  ::selection { background: rgb(184 115 79 / 0.25); }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
   }
+  /* Thin, quiet scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: rgb(104 116 138 / 0.35) transparent; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -55,4 +148,59 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+@layer components {
+  /* Frosted surface: translucent ivory over the animated backdrop */
+  .glass {
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.78), rgb(250 247 242 / 0.6));
+    border: 1px solid rgb(255 255 255 / 0.7);
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  }
+  .dark .glass {
+    background: linear-gradient(155deg, rgb(31 40 57 / 0.72), rgb(18 25 37 / 0.58));
+    border-color: rgb(220 225 230 / 0.08);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  /* Stronger, more opaque glass for overlays (menus, dialogs, tooltips) */
+  .glass-strong {
+    background: rgb(250 247 242 / 0.92);
+    border: 1px solid rgb(220 225 230 / 0.9);
+    box-shadow: var(--shadow-lift);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  }
+  .dark .glass-strong {
+    background: rgb(24 32 47 / 0.92);
+    border-color: rgb(220 225 230 / 0.1);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  }
+  /* Hairline copper gradient border that lights up on hover */
+  .glow-border { position: relative; isolation: isolate; }
+  .glow-border::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(135deg, rgb(184 115 79 / 0.65), rgb(220 225 230 / 0) 40%, rgb(104 116 138 / 0) 60%, rgb(184 115 79 / 0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .glow-border:hover::before, .glow-border:focus-within::before { opacity: 1; }
+
+  .text-gradient-copper {
+    background: linear-gradient(100deg, #b8734f, #e2b899 45%, #b8734f 90%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: text-pan 6s linear infinite;
+  }
+  @keyframes text-pan { to { background-position: 200% center; } }
+}
+
+@keyframes bell {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(14deg); }
+  80% { transform: rotate(-12deg); }
+  86% { transform: rotate(8deg); }
+  92% { transform: rotate(-4deg); }
 }

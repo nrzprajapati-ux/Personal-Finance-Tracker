@@ -200,7 +200,7 @@ export default function GoalsPage() {
                     : g.overdue ? <Badge tone="danger">Overdue</Badge> : g.status === 'archived' ? <Badge>Archived</Badge> : null}
                 </div>
                 <div className="mt-5 flex items-center gap-5">
-                  <ProgressRing percent={g.percent} size={96} stroke={9} color={done ? '#10b981' : g.color}>
+                  <ProgressRing percent={g.percent} size={96} stroke={9} color={done ? '#4f9a7c' : g.color}>
                     <span className="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">{Math.min(100, Math.round(Number(g.percent)))}%</span>
                   </ProgressRing>
                   <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
