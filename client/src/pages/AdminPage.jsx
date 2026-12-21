@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/Badge.jsx';
 import { StatusDot } from '../components/ui/StatusDot.jsx';
 import { ConfirmDialog } from '../components/ui/Modal.jsx';
 import { inputClass } from '../components/ui/Form.jsx';
+import { SelectMenu } from '../components/ui/SelectMenu.jsx';
 import { EmptyState, ErrorState, PageLoader, Pagination } from '../components/ui/Feedback.jsx';
 import { ChartTooltip, useChartTheme } from '../components/charts.jsx';
 import { adminApi } from '../services/financeService.js';
@@ -108,12 +109,12 @@ export default function AdminPage() {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" aria-label="Search users" className={cn(inputClass, 'pl-10')} />
           </div>
-          <select aria-label="Status" value={query.status} onChange={(e) => setQuery((x) => ({ ...x, status: e.target.value, page: 1 }))} className={cn(inputClass, 'sm:w-40')}>
+          <SelectMenu aria-label="Status" value={query.status} onChange={(e) => setQuery((x) => ({ ...x, status: e.target.value, page: 1 }))} className="sm:w-40">
             <option value="">Any status</option><option value="active">Active</option><option value="disabled">Disabled</option>
-          </select>
-          <select aria-label="Role" value={query.role} onChange={(e) => setQuery((x) => ({ ...x, role: e.target.value, page: 1 }))} className={cn(inputClass, 'sm:w-36')}>
+          </SelectMenu>
+          <SelectMenu aria-label="Role" value={query.role} onChange={(e) => setQuery((x) => ({ ...x, role: e.target.value, page: 1 }))} className="sm:w-36">
             <option value="">Any role</option><option value="user">Users</option><option value="admin">Admins</option>
-          </select>
+          </SelectMenu>
         </div>
         {users.data && (
           <>

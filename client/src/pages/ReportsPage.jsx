@@ -5,6 +5,7 @@ import { PageHeader } from '../components/PageHeader.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Input, Select, Segmented } from '../components/ui/Form.jsx';
+import { SelectMenu } from '../components/ui/SelectMenu.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { EmptyState, ErrorState, PageLoader } from '../components/ui/Feedback.jsx';
 import { ChartTooltip, Legend, useChartTheme } from '../components/charts.jsx';
@@ -196,9 +197,9 @@ export default function ReportsPage() {
       <Card className="mt-5">
         <CardHeader title="Year overview" description="Month by month"
           action={(
-            <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm dark:border-white/10 dark:bg-white/5">
+            <SelectMenu aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-28 rounded-lg px-2.5 py-1.5">
               {[0, 1, 2, 3].map((i) => { const y = Number(currentMonth().slice(0, 4)) - i; return <option key={y} value={y}>{y}</option>; })}
-            </select>
+            </SelectMenu>
           )} />
         {yearly.data && (
           <div className="overflow-x-auto px-5 pb-4 pt-3">
