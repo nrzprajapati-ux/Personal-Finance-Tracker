@@ -1,6 +1,9 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
-import { query } from '../config/db.js';
+import { query, withTransaction } from '../config/db.js';
+import { UPLOAD_DIR } from '../middleware/upload.js';
 import { ApiError } from '../utils/ApiError.js';
 import { AUTH_COOKIE, cookieOptions, signToken } from '../middleware/auth.js';
 import { audit } from '../services/audit.service.js';
@@ -59,9 +62,16 @@ export async function deleteAccount(req, res) {
     if (n <= 1) throw ApiError.badRequest('The last active administrator cannot delete their account');
   }
   await audit(req, 'profile.delete', { entityType: 'user', entityId: req.user.id });
+  // Receipt rows cascade away with the user, but their files would stay on disk:
+  // note them first and remove them once the rows are gone.
+  const files = await query('SELECT stored_name FROM attachments WHERE user_id = ?', [req.user.id]);
   // Transactions RESTRICT account deletion, so remove them first; the rest cascades.
-  await query('DELETE FROM transactions WHERE user_id = ?', [req.user.id]);
-  await query('DELETE FROM users WHERE id = ?', [req.user.id]);
+  // One transaction, so a failure cannot leave an account without its transactions.
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM transactions WHERE user_id = ?', [req.user.id]);
+    await conn.execute('DELETE FROM users WHERE id = ?', [req.user.id]);
+  });
+  await Promise.all(files.map((f) => fs.unlink(path.join(UPLOAD_DIR, f.stored_name)).catch(() => {})));
   res.clearCookie(AUTH_COOKIE, { ...cookieOptions(), maxAge: undefined });
   res.json({ success: true, data: { message: 'Account deleted' } });
 }
