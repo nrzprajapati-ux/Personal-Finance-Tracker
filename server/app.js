@@ -12,7 +12,8 @@ const app = express();
 
 app.disable('x-powered-by');
 // Number of reverse proxies in front of the API, so req.ip (rate limits, audit log)
-// is the real client. Local: 0–1. Railway behind the Vercel /api proxy: 2.
+// is the real client. Local: 0–1. Render behind the Vercel /api proxy: 3 (Vercel,
+// Cloudflare, Render's proxy); with fewer, req.ip is a Cloudflare edge address.
 app.set('trust proxy', Number.parseInt(process.env.TRUST_PROXY ?? '1', 10) || 0);
 
 app.use(helmet());
