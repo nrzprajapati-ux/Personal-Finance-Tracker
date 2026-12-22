@@ -11,7 +11,9 @@ async function connectDatabase(attempt = 1) {
     console.log(`MySQL connected: ${db.db} (${db.version})`);
     startScheduler();
   } catch (err) {
-    if (attempt === 1) console.warn(`MySQL not reachable yet (${err.code || err.message}). Retrying every 5 s; check DB_* in .env if this continues.`);
+    // Code and message: generic codes such as ER_UNKNOWN_ERROR (errno 1105) say nothing
+    // on their own; the message carries the cause (e.g. "insecure transport are prohibited").
+    if (attempt === 1) console.warn(`MySQL not reachable yet (${[err.code, err.message].filter(Boolean).join(': ')}). Retrying every 5 s; check DB_* in .env if this continues.`);
     setTimeout(() => connectDatabase(attempt + 1), 5000).unref();
   }
 }
