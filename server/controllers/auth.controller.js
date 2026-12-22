@@ -100,9 +100,12 @@ export async function forgotPassword(req, res) {
 
     const origin = env.clientUrl.split(',')[0].trim();
     const link = `${origin}/reset-password?token=${token}`;
-    // No mail service is configured: the link is logged for the developer.
-    // In development it is also returned so the flow can be tested end to end.
-    if (!env.isTest) console.log(`[password reset] ${email}: ${link}`);
+    // No mail service is configured: in development the link is logged for the developer
+    // (and returned below) so the flow can be tested end to end. Production logs must never
+    // hold a usable reset token or the address it belongs to: anyone who can read the logs
+    // could take over the account. Production records only that a reset was requested.
+    if (env.isProduction) console.log(`[password reset] requested for user #${user.id} (no mail service configured)`);
+    else if (!env.isTest) console.log(`[password reset] ${email}: ${link}`);
     // Never for requests from outside this machine: that would hand anyone a reset link.
     if (!env.isProduction && isLocalRequest(req)) response.data.devResetUrl = link;
   }
