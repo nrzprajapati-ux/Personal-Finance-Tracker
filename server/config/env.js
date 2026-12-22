@@ -4,6 +4,7 @@
  */
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +22,32 @@ function required(name, fallback) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
   return value;
+}
+
+function bool(name) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return undefined;
+  if (/^(1|true|yes|on)$/i.test(raw)) return true;
+  if (/^(0|false|no|off)$/i.test(raw)) return false;
+  throw new Error(`Environment variable ${name} must be true or false`);
+}
+
+/**
+ * TLS for the database connection. Off for the local MySQL; on for managed databases.
+ * DB_SSL=true|false decides; when unset it is on for TiDB Cloud hosts, which refuse
+ * plain connections. The server certificate is always verified (Node's built-in CA
+ * list covers TiDB Cloud Serverless); DB_SSL_CA points to a PEM file for clusters
+ * whose certificate needs a specific CA (e.g. TiDB Cloud Dedicated).
+ */
+function dbSsl(host) {
+  const enabled = bool('DB_SSL') ?? /\.tidbcloud\.com$/i.test(host);
+  if (!enabled) return undefined;
+  const caPath = process.env.DB_SSL_CA;
+  return {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true,
+    ...(caPath ? { ca: fs.readFileSync(path.resolve(caPath), 'utf8') } : {}),
+  };
 }
 
 function int(name, fallback) {
@@ -44,6 +71,8 @@ if (isProduction && (jwtSecret.length < 32 || /^(replace-with|dev-only|changeme|
   throw new Error('JWT_SECRET must be a random value of at least 32 characters in production');
 }
 
+const dbHost = process.env.DB_HOST || '127.0.0.1';
+
 export const env = Object.freeze({
   nodeEnv,
   isProduction,
@@ -51,12 +80,13 @@ export const env = Object.freeze({
   port: int('PORT', 5000),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   db: Object.freeze({
-    host: process.env.DB_HOST || '127.0.0.1',
+    host: dbHost,
     port: int('DB_PORT', 3306),
     user: required('DB_USER', isProduction ? undefined : 'root'),
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_NAME || 'finance_tracker',
     connectionLimit: int('DB_CONNECTION_LIMIT', 10),
+    ssl: dbSsl(dbHost),
   }),
   jwt: Object.freeze({
     secret: jwtSecret,
