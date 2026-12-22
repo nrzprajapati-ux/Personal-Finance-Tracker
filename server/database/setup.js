@@ -5,6 +5,7 @@
  *   npm run db:setup              # refuses if the database already has tables
  *   npm run db:setup -- --force   # DROPS and recreates the database
  *   npm run db:setup -- --no-seed # schema only
+ *   --remote                      # required when DB_HOST is not a local server
  *
  * multipleStatements is enabled ONLY for this admin script, never in the API pool.
  */
@@ -28,6 +29,15 @@ if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
 
 const withDbName = (sql) => sql.replace(/\bfinance_tracker\b/g, dbName);
 
+// schema.sql begins with DROP DATABASE. Never run it against a remote (production)
+// server by accident: that needs an explicit --remote flag.
+const isLocalHost = ['127.0.0.1', 'localhost', '::1'].includes(env.db.host);
+if (!isLocalHost && !args.has('--remote')) {
+  console.error(`DB_HOST is ${env.db.host}, not a local server. db:setup runs schema.sql, which DROPS`
+    + ` the "${dbName}" database before recreating it. Re-run with --remote only if that is intended.`);
+  process.exit(1);
+}
+
 let conn;
 try {
   conn = await mysql.createConnection({
@@ -35,6 +45,7 @@ try {
   port: env.db.port,
   user: env.db.user,
   password: env.db.password,
+  ssl: env.db.ssl,
   multipleStatements: true,
   charset: 'utf8mb4',
   });

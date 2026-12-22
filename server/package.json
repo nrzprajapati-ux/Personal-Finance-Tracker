@@ -13,6 +13,7 @@
     "start": "node server.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "db:check": "node database/check-connection.js",
+    "db:check:tidb": "node --env-file=../.env.tidb database/check-connection.js",
     "db:setup": "node database/setup.js",
     "db:start": "node database/local-mysql.js start",
     "db:stop": "node database/local-mysql.js stop",
