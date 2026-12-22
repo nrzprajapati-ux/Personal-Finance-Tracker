@@ -16,6 +16,15 @@ export const pool = mysql.createPool({
   database: env.db.database,
   connectionLimit: env.db.connectionLimit,
   waitForConnections: true,
+  ssl: env.db.ssl, // undefined for the local MySQL; verified TLS for TiDB Cloud (see env.js)
+  // Managed/serverless databases and cloud load balancers drop idle TCP connections.
+  // Keep-alive plus closing idle pool connections after a minute avoids handing out
+  // a dead socket (ECONNRESET / PROTOCOL_CONNECTION_LOST) after a quiet period.
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10_000,
+  maxIdle: env.db.connectionLimit,
+  idleTimeout: 60_000,
+  connectTimeout: 15_000,
   decimalNumbers: false,
   dateStrings: ['DATE'],
   timezone: 'Z',
@@ -56,4 +65,10 @@ export async function pingDatabase() {
   const started = Date.now();
   const [rows] = await pool.query('SELECT VERSION() AS version, DATABASE() AS db');
   return { ...rows[0], latencyMs: Date.now() - started };
+}
+
+/** TLS protocol of a pooled connection, or null when the connection is unencrypted. */
+export async function connectionTls() {
+  const [rows] = await pool.query("SHOW SESSION STATUS LIKE 'Ssl_version'");
+  return rows[0]?.Value || null;
 }
