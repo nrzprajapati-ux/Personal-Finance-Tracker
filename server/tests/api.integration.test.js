@@ -8,6 +8,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.NODE_ENV = 'test';
+process.env.BREVO_API_KEY = ''; // never send real email from tests
 process.env.BCRYPT_ROUNDS = '4';
 const { default: app } = await import('../app.js');
 const { pool, pingDatabase, query } = await import('../config/db.js');

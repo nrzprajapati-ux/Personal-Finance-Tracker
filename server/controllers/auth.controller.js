@@ -6,6 +6,9 @@ import { ApiError } from '../utils/ApiError.js';
 import { AUTH_COOKIE, cookieOptions, signToken } from '../middleware/auth.js';
 import { audit } from '../services/audit.service.js';
 import { runScheduledJobs } from '../services/scheduler.service.js';
+import {
+  appUrl, checkEmailService, isEmailConfigured, sendPasswordResetEmail, sendWelcomeEmail,
+} from '../services/email.service.js';
 import { isLocalRequest } from '../utils/requestOrigin.js';
 
 /**
@@ -32,6 +35,19 @@ function startSession(res, user) {
   res.cookie(AUTH_COOKIE, signToken(user), cookieOptions());
 }
 
+/** 'sent' only when the provider accepted the message. */
+async function deliverWelcome(user) {
+  if (!isEmailConfigured()) return 'not_configured';
+  try {
+    const messageId = await sendWelcomeEmail(user.email);
+    console.log(`[email] welcome accepted for user #${user.id} (${messageId})`);
+    return 'sent';
+  } catch (err) {
+    console.error(`[email] welcome failed for user #${user.id} (${err.message})`);
+    return 'failed';
+  }
+}
+
 export async function register(req, res) {
   const { name, email, password } = req.valid;
   const [existing] = await query('SELECT id FROM users WHERE email = ?', [email]);
@@ -45,7 +61,8 @@ export async function register(req, res) {
 
   await audit(req, 'auth.register', { userId: user.id, entityType: 'user', entityId: user.id });
   startSession(res, user);
-  res.status(201).json({ success: true, data: { user: publicUser(user) } });
+  // The account exists whatever happens to the email, so a failure is reported, not thrown.
+  res.status(201).json({ success: true, data: { user: publicUser(user), welcomeEmail: await deliverWelcome(user) } });
 }
 
 export async function login(req, res) {
@@ -87,8 +104,28 @@ export async function me(req, res) {
 
 export async function forgotPassword(req, res) {
   const { email } = req.valid;
+  // Development aid: with no email service, the link is shown to a developer on this machine only.
+  const showLink = !env.isProduction && !isEmailConfigured() && isLocalRequest(req);
+
+  // Checked before looking the account up, so an outage gives everyone the same answer
+  // and does not reveal which addresses have an account.
+  if (!showLink) {
+    try {
+      await checkEmailService();
+    } catch (err) {
+      console.error(`[password reset] email service unavailable (${err.message})`);
+      throw new ApiError(503, 'We cannot send password reset emails right now, so no email was sent. Please try again later.');
+    }
+  }
+
   const [user] = await query("SELECT id, status FROM users WHERE email = ?", [email]);
-  const response = { success: true, data: { message: 'If an account exists for that email, a reset link has been sent.' } };
+  const response = {
+    success: true,
+    data: {
+      message: 'If an account exists for that email, a reset link is on its way. If it does not arrive within a few minutes, check your spam folder or try again.',
+      expiresInMinutes: env.passwordResetTtlMinutes,
+    },
+  };
 
   if (user && user.status === 'active') {
     const token = crypto.randomBytes(32).toString('hex');
@@ -98,16 +135,17 @@ export async function forgotPassword(req, res) {
       [user.id, sha256(token), env.passwordResetTtlMinutes]);
     await audit(req, 'auth.password_reset_requested', { userId: user.id });
 
-    const origin = env.clientUrl.split(',')[0].trim();
-    const link = `${origin}/reset-password?token=${token}`;
-    // No mail service is configured: in development the link is logged for the developer
-    // (and returned below) so the flow can be tested end to end. Production logs must never
-    // hold a usable reset token or the address it belongs to: anyone who can read the logs
-    // could take over the account. Production records only that a reset was requested.
-    if (env.isProduction) console.log(`[password reset] requested for user #${user.id} (no mail service configured)`);
-    else if (!env.isTest) console.log(`[password reset] ${email}: ${link}`);
-    // Never for requests from outside this machine: that would hand anyone a reset link.
-    if (!env.isProduction && isLocalRequest(req)) response.data.devResetUrl = link;
+    const link = `${appUrl()}/reset-password?token=${token}`;
+    if (showLink) {
+      if (!env.isTest) console.log(`[password reset] ${email}: ${link}`);
+      response.data.devResetUrl = link;
+    } else {
+      // Not awaited: the extra time, or a failure for this one address, would reveal that
+      // the account exists. The outcome goes to the log, without the address or the token.
+      sendPasswordResetEmail(email, link)
+        .then((messageId) => console.log(`[password reset] email accepted for user #${user.id} (${messageId})`))
+        .catch((err) => console.error(`[password reset] email failed for user #${user.id} (${err.message})`));
+    }
   }
   res.json(response);
 }

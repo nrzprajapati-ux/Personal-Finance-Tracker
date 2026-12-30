@@ -90,7 +90,7 @@ Always labelled **"Estimate"**. All insight views show *"Informational only. Not
 | JWT | HS256, secret from env, `expiresIn` 1 day, payload `{ sub, role }` only. Disabled users are rejected on every request (status re-checked in DB) |
 | Authorization | `requireAuth` attaches `req.user`; `requireRole('admin')` for admin routes. Admin routes never join financial tables |
 | Data isolation | Every model function takes `userId`; every `SELECT/UPDATE/DELETE` includes `WHERE user_id = ?` |
-| Password reset | 32-byte random token emailed/logged, only its SHA-256 stored, 30-minute expiry, single use, all user tokens invalidated on success |
+| Password reset | 32-byte random token emailed, only its SHA-256 stored, 30-minute expiry, single use, all user tokens invalidated on success |
 | Rate limiting | Global 300 req / 15 min; auth endpoints 10 / 15 min |
 | Headers / CORS | Helmet defaults; CORS allow-list from `CLIENT_URL` |
 | Input | express-validator on every write endpoint; body limit 100 kB |
@@ -100,7 +100,7 @@ Always labelled **"Estimate"**. All insight views show *"Informational only. Not
 ## 6. Decisions taken
 
 1. **Token storage**: httpOnly `SameSite=Strict` cookie (`pft_token`, path `/api`), with `cookie-parser`. The token never reaches JavaScript.
-2. **Password reset delivery**: no email service is in the stack. The reset link is logged to the server console and, in development only, returned in the API response and shown on the "forgot password" screen. In production the response is identical whether or not the email exists.
+2. **Password reset delivery**: welcome and reset emails go through Brevo's HTTPS API (`server/services/email.service.js`, no extra dependency). SMTP is not used because Render's free web services block ports 25, 465 and 587. The API checks the email service before looking the account up, so an outage returns the same 503 for every address, and the normal response is identical whether or not the account exists. In development without `BREVO_API_KEY`, the link is logged and shown on the "forgot password" screen instead.
 3. **PDF export**: `jspdf` + `jspdf-autotable` in the browser (`client/src/utils/pdf.js`), dynamically imported. Its built-in fonts lack the ₹ glyph, so PDFs print `Rs.`.
 4. **Receipt uploads**: included with `multer` (JPG/PNG/WebP/PDF, 5 MB, random stored names, served only to the owner).
 5. **MySQL 8 generated columns**: `categories.owner_key` and `budgets.category_key` are `VIRTUAL`, not `STORED`. MySQL 8 rejects cascading foreign keys on base columns of stored generated columns.

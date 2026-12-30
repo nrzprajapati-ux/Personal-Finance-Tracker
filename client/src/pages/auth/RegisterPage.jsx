@@ -49,8 +49,11 @@ export default function RegisterPage() {
     if (Object.keys(errs).length) return;
     setBusy(true);
     try {
-      await register({ name: form.name.trim(), email: form.email.trim(), password: form.password });
-      toast.success('Account created. Start by adding an account.');
+      const { welcomeEmail } = await register({ name: form.name.trim(), email: form.email.trim(), password: form.password });
+      toast.success(welcomeEmail === 'sent'
+        ? `Account created. A welcome email is on its way to ${form.email.trim()}.`
+        : 'Account created. Start by adding an account.');
+      if (welcomeEmail === 'failed') toast.error('Your account is ready, but we could not send the welcome email.');
       navigate('/accounts', { replace: true });
     } catch (err) {
       setErrors(err.details ?? { email: err.message });

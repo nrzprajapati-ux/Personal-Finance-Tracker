@@ -92,11 +92,18 @@ export const env = Object.freeze({
     secret: jwtSecret,
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',
   }),
+  // Transactional email (Brevo). Without both values the app runs, but sends no email.
+  mail: Object.freeze({
+    apiKey: (process.env.BREVO_API_KEY ?? '').trim(),
+    from: (process.env.MAIL_FROM ?? '').trim(),
+    fromName: (process.env.MAIL_FROM_NAME ?? '').trim() || 'Finance Tracker',
+  }),
   bcryptRounds: int('BCRYPT_ROUNDS', 12),
   passwordResetTtlMinutes: int('PASSWORD_RESET_TTL_MINUTES', 30),
   rateLimit: Object.freeze({
     windowMs: int('RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000),
     max: int('RATE_LIMIT_MAX', 300),
     authMax: int('AUTH_RATE_LIMIT_MAX', 10),
+    emailMax: int('EMAIL_RATE_LIMIT_MAX', 5),
   }),
 });

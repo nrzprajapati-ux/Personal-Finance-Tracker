@@ -15,6 +15,7 @@
     "db:check": "node database/check-connection.js",
     "db:check:tidb": "node --env-file=../.env.tidb database/check-connection.js",
     "db:setup": "node database/setup.js",
+    "email:check": "node tools/check-email.js",
     "db:start": "node database/local-mysql.js start",
     "db:stop": "node database/local-mysql.js stop",
     "db:status": "node database/local-mysql.js status",

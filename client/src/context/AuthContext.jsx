@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (body) => {
     const d = await authApi.register(body);
     applyUser(d.user);
-    return d.user;
+    return d; // { user, welcomeEmail }
   }, [applyUser]);
 
   const logout = useCallback(async () => {

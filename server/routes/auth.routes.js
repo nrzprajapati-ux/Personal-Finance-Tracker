@@ -3,13 +3,13 @@ import { body } from 'express-validator';
 import * as auth from '../controllers/auth.controller.js';
 import * as profile from '../controllers/profile.controller.js';
 import { requireAuth } from '../middleware/auth.js';
-import { authLimiter, loginAccountLimiter } from '../middleware/rateLimiters.js';
+import { authLimiter, emailIpLimiter, loginAccountLimiter, resetAccountLimiter } from '../middleware/rateLimiters.js';
 import { validate } from '../middleware/validate.js';
 import { email, password, text } from '../validators/common.js';
 
 export const authRouter = Router();
 
-authRouter.post('/register', authLimiter, validate([
+authRouter.post('/register', authLimiter, emailIpLimiter, validate([
   text('name', { max: 100, min: 2 }),
   email(),
   password(),
@@ -23,7 +23,7 @@ authRouter.post('/login', authLimiter, loginAccountLimiter, validate([
 authRouter.post('/logout', auth.logout);
 authRouter.get('/me', requireAuth, auth.me);
 
-authRouter.post('/forgot-password', authLimiter, validate([email()]), auth.forgotPassword);
+authRouter.post('/forgot-password', authLimiter, emailIpLimiter, resetAccountLimiter, validate([email()]), auth.forgotPassword);
 
 authRouter.post('/reset-password', authLimiter, validate([
   body('token').isString().matches(/^[a-f0-9]{64}$/).withMessage('Invalid reset link'),

@@ -1,6 +1,7 @@
 import app from './app.js';
 import { env } from './config/env.js';
 import { pool, pingDatabase } from './config/db.js';
+import { checkEmailService } from './services/email.service.js';
 import { startScheduler } from './services/scheduler.service.js';
 
 // Connect to MySQL, retrying every 5 s if it is not up yet (e.g. still starting),
@@ -21,6 +22,9 @@ async function connectDatabase(attempt = 1) {
 const server = app.listen(env.port, () => {
   console.log(`API listening on http://localhost:${env.port} (${env.nodeEnv})`);
   connectDatabase();
+  checkEmailService()
+    .then((verified) => console.log(`Email service ready (Brevo)${verified ? '' : '; send-only key, so MAIL_FROM could not be checked'}`))
+    .catch((err) => console.warn(`Email will not be delivered (${err.message})`));
 });
 
 server.on('error', (err) => {

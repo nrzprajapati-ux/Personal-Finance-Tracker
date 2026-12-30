@@ -2,6 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.NODE_ENV = 'test';
+process.env.BREVO_API_KEY = ''; // never send real email from tests
 const { default: app } = await import('../app.js');
 const { pool } = await import('../config/db.js');
 

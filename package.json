@@ -14,6 +14,7 @@
     "db:status": "npm run db:status --prefix server",
     "db:check": "npm run db:check --prefix server",
     "db:check:tidb": "npm run db:check:tidb --prefix server",
+    "email:check": "npm run email:check --prefix server --",
     "test": "npm test --prefix server",
     "lint": "npm run lint --prefix client",
     "build": "npm run build --prefix client"

@@ -21,13 +21,13 @@ export default function ForgotPasswordPage() {
   };
 
   if (result) {
-    // In development the API returns the link (no email service is configured).
+    // In development without an email service, the API returns the link.
     const devPath = result.devResetUrl ? new URL(result.devResetUrl).pathname + new URL(result.devResetUrl).search : null;
     return (
       <div>
         <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"><MailCheck className="size-6" aria-hidden="true" /></span>
         <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Check your email</h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{result.message} The link expires in 30 minutes.</p>
+        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{result.message} The link expires in {result.expiresInMinutes} minutes.</p>
         {devPath && (
           <div className="mt-5 rounded-xl border border-dashed border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             <p className="font-medium">Development mode</p>

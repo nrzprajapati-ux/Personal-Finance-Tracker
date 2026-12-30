@@ -22,7 +22,7 @@ A full-stack personal finance application: record income and expenses across mul
 - **Insights**: financial-health score, unusual-spending detection, monthly spending forecast, category comparison (informational only).
 - **Notifications**: in-app bell and page for budget, EMI, subscription and goal alerts.
 - **Admin**: user statistics, enable/disable users, role changes, audit log, system health. Admins never see users' financial data.
-- **Auth & settings**: registration, login, password reset (link shown on screen in development), profile, currency, theme, change password, custom categories, account deletion.
+- **Auth & settings**: registration, login, welcome and password-reset emails (without an email service, the reset link is shown on screen in development), profile, currency, theme, change password, custom categories, account deletion.
 
 ---
 
@@ -240,6 +240,7 @@ A Postman collection is in `docs/postman_collection.json`.
 |---|---|
 | `Access denied for user 'root'@'localhost'` | Your root user may use socket auth (common on Linux/MariaDB). Create the `finance_app` user above. |
 | Status page shows "Cannot reach the server" | Start the API with `npm run dev:server`. |
+| Emails do not arrive | Run `npm run email:check -- you@gmail.com`; on Render, look for the `Email service ready` or `Email will not be delivered` line in the logs. Set `BREVO_API_KEY` and `MAIL_FROM` (see `.env.example`), and turn off API IP blocking in Brevo under Security → Authorized IPs, because Render's outbound IPs are shared and can change. |
 | Database shows "Unreachable" | Check `DB_*` values in `.env`, then `npm run db:check`. |
 | `ER_CANNOT_ADD_FOREIGN` when loading an old schema | Use the current `database/schema.sql` (generated columns are VIRTUAL, which MySQL 8 requires for cascading foreign keys) and run `npm run db:setup -- --force`. |
 | Port 5000 in use (macOS AirPlay) | Set `PORT=5050` in `.env` and start the client with `VITE_API_PROXY_TARGET=http://localhost:5050 npm run dev:client`. |

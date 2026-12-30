@@ -52,3 +52,21 @@ export const loginAccountLimiter = rateLimit({
   handler: (_req, res) => res.status(429).json({ success: false, error: { message: 'Too many failed sign-in attempts for this account. Please try again later.' } }),
   skip: (req) => env.isTest || !req.body?.email,
 });
+
+/**
+ * Requests that can trigger an email, successful ones included, so the endpoints cannot
+ * be used to flood an inbox or use up the provider's daily quota. Unknown addresses count
+ * the same as known ones, so the limit does not reveal which accounts exist.
+ */
+const emailLimiter = (prefix, factor, key) => rateLimit({
+  windowMs: env.rateLimit.windowMs,
+  limit: (req) => (relaxed(req) ? 100 : env.rateLimit.emailMax * factor),
+  ...(key ? { keyGenerator: (req) => `${prefix}:${key(req)}` } : {}),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, res) => res.status(429).json({ success: false, error: { message: 'Too many requests. Please wait 15 minutes and try again.' } }),
+  skip: () => env.isTest,
+});
+
+export const emailIpLimiter = emailLimiter('ip', 4);
+export const resetAccountLimiter = emailLimiter('reset', 1, (req) => String(req.body?.email ?? '').trim().toLowerCase());

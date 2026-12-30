@@ -1,5 +1,6 @@
 import { pingDatabase } from '../config/db.js';
 import { env } from '../config/env.js';
+import { isEmailConfigured } from '../services/email.service.js';
 import { isLocalRequest } from '../utils/requestOrigin.js';
 
 export async function getHealth(req, res) {
@@ -11,6 +12,7 @@ export async function getHealth(req, res) {
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
     database: { status: 'unknown' },
+    email: { status: isEmailConfigured() ? 'configured' : 'not_configured' },
   };
 
   try {
